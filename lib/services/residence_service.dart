@@ -1,113 +1,126 @@
-// ssc1_app/lib/services/residences_service.dart
-//
-// Service : Residence (version SSC1)
-// ----------------------------------
-// Gère la communication API pour les résidences.
-// Basé sur residence_model.dart et la table SQL residences.
-//
-// Méthodes :
-// - getAll()
-// - getById()
-// - create()
-// - update()
-// - delete()
-//
-// Ce fichier n’existait pas dans structure 2 : il est créé pour SSC1.
+// ============================================================
+// FICHIER : lib/services/residence_service.dart
+// SSC1 - Service RÃ©sidence
+// ============================================================
 
-import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/residence_model.dart';
 
 class ResidenceService {
-  // IMPORTANT : adapter l’adresse selon ton réseau
-  final String baseUrl = "http://192.168.0.12:7000/api/residence";
+  final supabase = Supabase.instance.client;
 
-  // ------------------------------------------------------------
-  // GET ALL
-  // ------------------------------------------------------------
-  Future<List<Residence>> getAll() async {
-    final response = await http.get(Uri.parse(baseUrl));
+  void _debug(String msg, [dynamic data]) {
+    print("DEBUG-RESIDENCE: $msg");
 
-    if (response.statusCode == 200) {
-      final List<dynamic> jsonList = jsonDecode(response.body);
-      return jsonList.map((j) => Residence.fromJson(j)).toList();
+    if (data != null) {
+      print("DEBUG-DATA: $data");
     }
-
-    throw Exception(
-      "Erreur chargement résidences (code ${response.statusCode})",
-    );
   }
 
   // ------------------------------------------------------------
-  // GET BY ID
+  // LISTER TOUTES LES RÃ‰SIDENCES
   // ------------------------------------------------------------
-  Future<Residence?> getById(int id) async {
-    final response = await http.get(Uri.parse("$baseUrl/$id"));
+  Future<List<Residence>> getAllResidences() async {
+    _debug("getAllResidences()");
 
-    if (response.statusCode == 200) {
-      return Residence.fromJson(jsonDecode(response.body));
-    }
+    final data = await supabase.from('residence').select('*').order('id');
 
-    if (response.statusCode == 404) {
+    return (data as List)
+        .map((e) => Residence.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  // ------------------------------------------------------------
+  // OBTENIR PAR ID
+  // ------------------------------------------------------------
+  Future<Residence?> getResidenceById(int id) async {
+    _debug("getResidenceById($id)");
+
+    final data = await supabase
+        .from('residence')
+        .select('*')
+        .eq('id', id)
+        .maybeSingle();
+
+    if (data == null) {
       return null;
     }
 
-    throw Exception(
-      "Erreur chargement résidence (code ${response.statusCode})",
-    );
+    return Residence.fromJson(data as Map<String, dynamic>);
   }
 
   // ------------------------------------------------------------
-  // CREATE
+  // CRÃ‰ER
   // ------------------------------------------------------------
-  Future<Residence> create(Residence residence) async {
-    final response = await http.post(
-      Uri.parse(baseUrl),
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode(residence.toJson()),
-    );
+  Future<Residence> createResidence(Residence residence) async {
+    final json = residence.toJson();
 
-    if (response.statusCode == 200 || response.statusCode == 201) {
-      return Residence.fromJson(jsonDecode(response.body));
+    _debug("createResidence()", json);
+
+    print("DEBUG-RES JSON = $json");
+
+    final response = await supabase
+        .from('residence')
+        .insert(json)
+        .select('*')
+        .maybeSingle();
+
+    if (response == null) {
+      throw Exception("Erreur crÃ©ation rÃ©sidence : rÃ©ponse vide");
     }
 
-    throw Exception(
-      "Erreur création résidence (code ${response.statusCode})\n${response.body}",
-    );
+    return Residence.fromJson(response as Map<String, dynamic>);
   }
 
   // ------------------------------------------------------------
-  // UPDATE
+  // METTRE Ã€ JOUR
   // ------------------------------------------------------------
-  Future<void> update(Residence residence) async {
+  Future<Residence> updateResidence(Residence residence) async {
     if (residence.id == null) {
-      throw Exception("Impossible de mettre à jour : id manquant");
+      throw Exception("Impossible de mettre Ã  jour : id manquant");
     }
 
-    final response = await http.put(
-      Uri.parse("$baseUrl/${residence.id}"),
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode(residence.toJson()),
-    );
+    _debug("updateResidence(${residence.id})");
 
-    if (response.statusCode != 204) {
-      throw Exception(
-        "Erreur mise à jour résidence (code ${response.statusCode})\n${response.body}",
-      );
+    await supabase
+        .from('residence')
+        .update(residence.toJson())
+        .eq('id', residence.id!);
+
+    final data = await supabase
+        .from('residence')
+        .select('*')
+        .eq('id', residence.id!)
+        .maybeSingle();
+
+    if (data == null) {
+      throw Exception("Erreur update rÃ©sidence : GET aprÃ¨s update vide");
     }
+
+    return Residence.fromJson(data as Map<String, dynamic>);
   }
 
   // ------------------------------------------------------------
-  // DELETE
+  // SUPPRIMER
   // ------------------------------------------------------------
-  Future<void> delete(int id) async {
-    final response = await http.delete(Uri.parse("$baseUrl/$id"));
+  Future<void> deleteResidence(int id) async {
+    _debug("deleteResidence($id)");
 
-    if (response.statusCode != 204) {
-      throw Exception(
-        "Erreur suppression résidence (code ${response.statusCode})",
-      );
+    final residence = await getResidenceById(id);
+
+    if (residence == null) {
+      return;
+    }
+
+    final globId = residence.globId;
+
+    await supabase.from('residence').delete().eq('id', id);
+
+    if (globId != null) {
+      await supabase.from('glob_info').delete().eq('id', globId);
+
+      _debug("glob_info supprimÃ©", globId);
     }
   }
 }

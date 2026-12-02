@@ -1,39 +1,38 @@
-// ssc1_app/lib/models/residence_model.dart
-//
-// Modèle : Residence (version SSC1)
-// ---------------------------------
-// Représente une résidence dans le module Biographie.
-// Basé sur la table SQL residence + les champs fonctionnels.
-//
-// Champs :
-// - id
-// - globId (référence vers global_info.id)
-// - adresse (numéro civique + rue)
-// - ville
-// - province
-// - pays
-// - commentaire (rem dans SQL)
-// - loyer (REAL)
-//
-// Note : Il n’y a PAS de champ "type" dans la table SQL.
+// ============================================================
+// FICHIER : lib/models/residence_model.dart
+// SSC1 - RÃ©sidence
+// ============================================================
 
 class Residence {
   final int? id;
   final int? globId;
-  final String adresse;
+
+  final String adresse1;
+  final String? adresse2;
+
   final String ville;
-  final String province;
-  final String pays;
+  final String etatProvince;
+  final String codePostal;
+
+  final String? pays;
+  final String? casierPostal;
+  final String? telephone;
+
   final String? commentaire;
+
   final double? loyer;
 
   Residence({
     this.id,
     this.globId,
-    required this.adresse,
+    required this.adresse1,
+    this.adresse2,
     required this.ville,
-    required this.province,
-    required this.pays,
+    required this.etatProvince,
+    required this.codePostal,
+    this.pays,
+    this.casierPostal,
+    this.telephone,
     this.commentaire,
     this.loyer,
   });
@@ -41,25 +40,44 @@ class Residence {
   factory Residence.fromJson(Map<String, dynamic> json) {
     return Residence(
       id: json['id'],
-      globId: json['globId'],
-      adresse: json['adresse'] ?? "",
-      ville: json['ville'] ?? "",
-      province: json['province'] ?? "",
-      pays: json['pays'] ?? "",
+      globId: json['glob_id'],
+
+      adresse1: json['adresse1'] ?? '',
+      adresse2: json['adresse2'],
+
+      ville: json['ville'] ?? '',
+      etatProvince: json['etat_province'] ?? '',
+      codePostal: json['code_postal'] ?? '',
+
+      pays: json['pays'],
+      casierPostal: json['casier_postal'],
+      telephone: json['telephone'],
+
       commentaire: json['commentaire'],
+
       loyer: json['loyer'] != null ? (json['loyer'] as num).toDouble() : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'id': id,
-      'globId': globId,
-      'adresse': adresse,
+      if (id != null) 'id': id,
+
+      'glob_id': globId,
+
+      'adresse1': adresse1,
+      'adresse2': adresse2,
+
       'ville': ville,
-      'province': province,
+      'etat_province': etatProvince,
+      'code_postal': codePostal,
+
       'pays': pays,
+      'casier_postal': casierPostal,
+      'telephone': telephone,
+
       'commentaire': commentaire,
+
       'loyer': loyer,
     };
   }

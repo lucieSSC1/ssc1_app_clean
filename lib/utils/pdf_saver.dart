@@ -90,6 +90,42 @@ Future<bool> openSavedPdf() async {
   return true;
 }
 
+/// ⭐ Ouvre le DERNIER PDF dont le nom commence
+/// par le préfixe demandé.
+///
+/// Exemples :
+///
+/// openSavedPdfByPrefix("ssc1_residence_liste");
+/// openSavedPdfByPrefix("ssc1_residence_rapport");
+///
+Future<bool> openSavedPdfByPrefix(String prefix) async {
+  final dir = await _getPdfDirectory();
+
+  final files = dir
+      .listSync()
+      .whereType<File>()
+      .where(
+        (f) =>
+            f.path.toLowerCase().endsWith(".pdf") &&
+            File(f.path).uri.pathSegments.last.startsWith(prefix),
+      )
+      .toList();
+
+  if (files.isEmpty) {
+    return false;
+  }
+
+  files.sort((a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()));
+
+  final pdf = files.first;
+
+  final uri = Uri.file(pdf.path);
+
+  await launchUrl(uri, mode: LaunchMode.externalApplication);
+
+  return true;
+}
+
 /// ⭐ Fonction ancienne (générer + ouvrir) — conservée si besoin
 Future<void> saveAndOpenPdf({
   required Uint8List bytes,

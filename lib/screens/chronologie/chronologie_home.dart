@@ -20,7 +20,7 @@ class ChronologieHome extends StatelessWidget {
           },
           child: const Text(
             'Générateur de chronologie',
-            style: TextStyle(fontSize: 18),
+            style: TextStyle(fontSize: 14),
           ),
         ),
       ),

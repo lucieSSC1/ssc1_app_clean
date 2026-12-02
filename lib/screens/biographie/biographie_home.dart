@@ -1,16 +1,11 @@
 // ssc1_app/lib/screens/biographie/biographie_home.dart
-//
-// Écran : Menu Biographie (version SSC1)
-// --------------------------------------
 
 import 'package:flutter/material.dart';
 
-// Import des écrans internes
 import 'identite_screen.dart';
 import 'residence_screen.dart';
 import '../acquisition/acquisition_list.dart';
 import 'reference_screen.dart';
-
 import 'evenement_list.dart';
 
 class BiographieHome extends StatelessWidget {
@@ -18,43 +13,50 @@ class BiographieHome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _buildButtonGrid(context, [
-      _BiographieItem("Identité", const IdentiteScreen()),
-      _BiographieItem("Résidences", const ResidencesScreen()),
-      _BiographieItem("Acquisitions", AcquisitionList()),
-      _BiographieItem("Références", const ReferencesScreen()),
-      _BiographieItem("Événements", EvenementList()),
-    ]);
-  }
-
-  Widget _buildButtonGrid(BuildContext context, List<_BiographieItem> items) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: GridView.count(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 3,
+    return Center(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final item in items)
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => item.screen),
-                );
-              },
-              child: Text(item.label),
-            ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _menuButton(context, "Identité", const IdentiteScreen()),
+              const SizedBox(height: 12),
+
+              _menuButton(context, "Événements", EvenementList()),
+              const SizedBox(height: 12),
+
+              _menuButton(context, "Acquisitions", AcquisitionList()),
+            ],
+          ),
+
+          const SizedBox(width: 20),
+
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _menuButton(context, "Résidences", const ResidencesScreen()),
+              const SizedBox(height: 12),
+
+              _menuButton(context, "Références", const ReferencesScreen()),
+            ],
+          ),
         ],
       ),
     );
   }
-}
 
-class _BiographieItem {
-  final String label;
-  final Widget screen;
-
-  const _BiographieItem(this.label, this.screen);
+  Widget _menuButton(BuildContext context, String texte, Widget screen) {
+    return SizedBox(
+      width: 240,
+      height: 60,
+      child: ElevatedButton(
+        onPressed: () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+        },
+        child: Text(texte),
+      ),
+    );
+  }
 }
